@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Code Generator | Home</title>
+
+    <!-- THEME (inline + synchronous so the correct theme applies before first paint) -->
+    <script>
+        (function () {
+            var MODES = ['light', 'dark', 'system'];
+            try {
+                var stored = localStorage.getItem('mfaTheme');
+                var mode = MODES.indexOf(stored) !== -1 ? stored : 'system';
+                var effective = mode;
+                if (mode === 'system') {
+                    effective = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : (window.matchMedia ? 'light' : 'dark');
+                }
+                document.documentElement.setAttribute('data-theme', effective);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <!-- SEO -->
+    <meta name="description" content="Generate secure MFA codes instantly with our free MFA Generator. Simple, fast, and reliable tool for two-factor authentication and account security.">
+    <meta name="keywords" content="mfa generator, 2fa generator, two factor authentication, otp generator, authentication codes, secure login, verification code generator, mfa tool, online mfa generator, tfa codes">
+    <meta name="author" content="Anuroop Pamarthi">
+
+    <!-- FAVICON -->
+    <link rel="shortcut icon" href="./public/favicon/mfa_favicon.ico" type="image/x-icon">
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- ICONS -->
+    <script defer src="https://cdn.jsdelivr.net/npm/otpauth@9.4.1/dist/otpauth.umd.min.js"></script>
+    <script defer type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script defer nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+    <!-- STYLES -->
+    <link rel="stylesheet" href="public/styles/style.css">
+
+    <!-- JS -->
+    <script defer src="js/index.js" type="module"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header__brand">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <h1 class="header__title">MFA Code Generator</h1>
+        </div>
+        <div class="theme-toggle" role="group" aria-label="Theme">
+            <button class="theme-toggle__btn" data-mode="light" title="Light" aria-label="Light theme"><ion-icon name="sunny-outline"></ion-icon></button>
+            <button class="theme-toggle__btn" data-mode="dark" title="Dark" aria-label="Dark theme"><ion-icon name="moon-outline"></ion-icon></button>
+            <button class="theme-toggle__btn" data-mode="system" title="System" aria-label="System theme"><ion-icon name="desktop-outline"></ion-icon></button>
+        </div>
+    </header>
+    <div class="toast" id="errorToast" role="alert"></div>
+    <div class="content" id="content">
+        <div class="toolbar">
+            <div class="toolbar__search-wrap" id="searchWrap" hidden>
+                <ion-icon name="search-outline" class="toolbar__search-icon"></ion-icon>
+                <input type="search" class="toolbar__search" id="searchInput" placeholder="Search users by label...">
+            </div>
+            <div class="toolbar__actions">
+                <button class="toolbar__button toolbar__button--danger" id="replaceDataBtn" hidden>Replace Data</button>
+                <button class="toolbar__button toolbar__button--temp" id="tempCodeGenBtn">Temporary Code Generation</button>
+            </div>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+            <input type="file" class="dropzone__input" id="fileInput" accept=".json,application/json" hidden>
+            <ion-icon class="dropzone__icon" name="cloud-upload-outline"></ion-icon>
+            <p class="dropzone__text">Drag &amp; drop your JSON file here, or click to browse</p>
+            <p class="dropzone__hint">Format: { "env name": [ { "label": "...", "secret": "..." } ] }</p>
+        </div>
+
+        <div class="mfa-sections" id="mfaSections"></div>
+    </div>
+    <footer class="footer">
+        <p class="footer__content">
+            <span class="footer__content--span">© All Rights Reserved to Sole-owner&nbsp;-&nbsp;</span>
+            <a href="https://www.linkedin.com/in/anuroop-pamarthi-b4a2b1214" class="footer__content--link"
+                target="_blank">Anuroop Pamarthi</a>
+        </p>
+    </footer>
+
+    <div class="popup" id="tempCodePopup">
+        <div class="popup__content">
+            <div class="popup__header">
+                <h2 class="popup__heading">Temporary Code Generation</h2>
+                <ion-icon class="popup__icon" id="popupIconClose" name="close-circle-outline"></ion-icon>
+            </div>
+            <form class="temp-form" id="tempCodeGenForm" autocomplete="off">
+                <div class="temp-form__group">
+                    <label for="issuer" class="temp-form__label">issuer <span class="temp-form__span">*</span></label>
+                    <input type="text" class="temp-form__input" id="issuer" value="vidalung" name="issuer" disabled>
+                </div>
+                <div class="temp-form__group">
+                    <label for="label" class="temp-form__label">label <span class="temp-form__span">*</span></label>
+                    <input type="text" class="temp-form__input" id="label"
+                        placeholder="(stageportal) john.smith@example.com" name="label">
+                </div>
+                <div class="temp-form__group">
+                    <label for="secret" class="temp-form__label">secret <span class="temp-form__span">*</span></label>
+                    <input type="text" class="temp-form__input" id="secret"
+                        placeholder="ABCD1EFGH2IJKL3MNOP4QRST5UVWX6YZAB7CDEF8GHIJ9KLMN0OP" name="secret">
+                </div>
+                <button class="temp-form__button">Generate OTP</button>
+                <div class="temp-form__group">
+                    <div class="temp-form__code-wrap">
+                        <p class="temp-form__code" id="tempMfaCode" title="Click to copy">000000</p>
+                        <span class="copy-badge">Copied!</span>
+                    </div>
+                    <p class="temp-form__timer">Timeout in:&nbsp;<span>30</span>&nbsp;sec</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
